@@ -40,4 +40,9 @@ class PredictionPipeline:
         )
         print( f"Confidence: {prediction['confidence']}%")
 
+        logging.info(
+            f"class probablities: {prediction['class_probabilities']}%"
+        )
+        print( f"class probablities: {prediction['class_probabilities']}%")
+
         return prediction
