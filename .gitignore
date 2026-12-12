@@ -4,6 +4,7 @@ data/
 artifacts/
 .coverage
 htmlcov/
+saved_model_from_notebook/
 
 
 # Byte-compiled / optimized / DLL files
