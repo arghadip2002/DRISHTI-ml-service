@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from src.components.model_predictor import ModelPredictor
