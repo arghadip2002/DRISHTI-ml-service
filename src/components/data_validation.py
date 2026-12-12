@@ -27,7 +27,7 @@ class DataValidation:
             split_path = Path(split_path)
 
             if not split_path.exists():
-                logging.exception(f"{split_name} directory not found")
+                logging.error(f"{split_name} directory not found")
                 raise CustomException(
                     f"{split_name} directory not found", sys
                 )
@@ -37,7 +37,7 @@ class DataValidation:
                 class_dir = split_path / class_name
 
                 if not class_dir.is_dir():
-                    logging.exception(f"Missing class: {class_name}")
+                    logging.error(f"Missing class: {class_name}")
                     raise CustomException(
                         f"Missing class: {class_name}", sys
                     )
@@ -50,7 +50,7 @@ class DataValidation:
                 ]
 
                 if len(image_files) == 0:
-                    logging.exception(f"No images found in {class_dir}")
+                    logging.error(f"No images found in {class_dir}")
                     raise CustomException(
                         f"No images found in {class_dir}", sys
                     )
@@ -62,7 +62,7 @@ class DataValidation:
                             image.verify()
 
                     except Exception as error:
-                        logging.exception(f"Corrupted image: {image_path}")
+                        logging.error(f"Corrupted image: {image_path}")
                         raise CustomException(
                             f"Corrupted image: {image_path}", sys
                         ) from error
