@@ -33,9 +33,11 @@ class PredictionPipeline:
         logging.info(
             f"Predicted Class: {prediction['predicted_class']}"
         )
+        print(f"Predicted Class: {prediction['predicted_class']}")
 
         logging.info(
             f"Confidence: {prediction['confidence']}%"
         )
+        print( f"Confidence: {prediction['confidence']}%")
 
         return prediction
