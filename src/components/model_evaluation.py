@@ -1,137 +1,174 @@
 
-# import torch
-# import numpy as np
-# import json
+import torch
+import numpy as np
+import pandas as pd
 
-# from pathlib import Path
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report
+)
 
-# from src.utils.metrics import calculate_metrics
-# from src.utils.checkpoint import load_checkpoint
+from src.utils import load_trained_model
+from src.logger import logging
 
 
-# class ModelEvaluation:
+class ModelEvaluation:
 
-#     def __init__(self, model, config, logger):
+    def __init__(self, model_path):
 
-#         self.model = model
-#         self.config = config
-#         self.logger = logger
+        self.model, self.device, self.idx_to_class = (
+            load_trained_model(model_path)
+        )
 
-#         self.device = torch.device(
-#             "cuda:0" if (
-#                 config.device.startswith("cuda")
-#                 and torch.cuda.is_available()
-#             ) else "cpu"
-#         )
+    def initiate_model_evaluation(self, test_loader):
 
-#         self.model.to(self.device)
+        logging.info("Starting Model Evaluation")
 
-#     def initiate_model_evaluation(
-#         self,
-#         test_loader,
-#         best_model_path
-#     ):
+        self.model.eval()
 
-#         self.logger.info("Starting model evaluation")
+        all_predictions = []
+        all_labels = []
+        all_probabilities = []
 
-#         # Load best checkpoint
-#         load_checkpoint(
-#             best_model_path,
-#             self.model,
-#             self.device
-#         )
+        with torch.inference_mode():
 
-#         self.model.eval()
+            for images, labels in test_loader:
 
-#         all_preds = []
-#         all_labels = []
-#         all_probs = []
+                images = images.to(self.device)
 
-#         with torch.no_grad():
+                outputs = self.model(images)
 
-#             for inputs, labels in test_loader:
+                probabilities = torch.softmax(
+                    outputs, dim=1
+                )
 
-#                 inputs = inputs.to(self.device)
+                predictions = torch.argmax(
+                    probabilities, dim=1
+                )
 
-#                 outputs = self.model(inputs)
+                all_predictions.extend(
+                    predictions.cpu().numpy()
+                )
 
-#                 probabilities = torch.softmax(
-#                     outputs,
-#                     dim=1
-#                 )
+                all_labels.extend(
+                    labels.numpy()
+                )
 
-#                 predictions = torch.argmax(
-#                     outputs,
-#                     dim=1
-#                 )
+                all_probabilities.extend(
+                    probabilities.cpu().numpy()
+                )
 
-#                 all_probs.extend(
-#                     probabilities.cpu().numpy()
-#                 )
+        all_predictions = np.array(all_predictions)
+        all_labels = np.array(all_labels)
+        all_probabilities = np.array(all_probabilities)
 
-#                 all_preds.extend(
-#                     predictions.cpu().numpy()
-#                 )
+        # ====================================
+        # CLASSIFICATION METRICS
+        # ====================================
 
-#                 all_labels.extend(
-#                     labels.numpy()
-#                 )
+        accuracy = accuracy_score(
+            all_labels, all_predictions
+        )
 
-#         all_preds = np.array(all_preds)
-#         all_labels = np.array(all_labels)
-#         all_probs = np.array(all_probs)
+        precision = precision_score(
+            all_labels,
+            all_predictions,
+            average="weighted",
+            zero_division=0
+        )
 
-#         metrics = calculate_metrics(
-#             all_labels,
-#             all_preds,
-#             all_probs,
-#             self.config.class_names
-#         )
+        recall = recall_score(
+            all_labels,
+            all_predictions,
+            average="weighted",
+            zero_division=0
+        )
 
-#         # Save evaluation results
-#         output_dir = Path(self.config.evaluation_dir)
-#         output_dir.mkdir(parents=True, exist_ok=True)
+        f1 = f1_score(
+            all_labels,
+            all_predictions,
+            average="weighted",
+            zero_division=0
+        )
 
-#         with open(
-#             output_dir / "test_metrics.json",
-#             "w"
-#         ) as file:
+        # ====================================
+        # CONFUSION MATRIX
+        # ====================================
 
-#             json.dump(
-#                 {
-#                     key: value
-#                     for key, value in metrics.items()
-#                     if key != "confusion_matrix"
-#                 },
-#                 file,
-#                 indent=4
-#             )
+        class_ids = sorted(self.idx_to_class.keys())
 
-#         self.logger.info(
-#             "Test Accuracy: %.4f",
-#             metrics["accuracy"]
-#         )
+        class_names = [
+            self.idx_to_class[idx]
+            for idx in class_ids
+        ]
 
-#         self.logger.info(
-#             "Test Precision: %.4f",
-#             metrics["precision"]
-#         )
+        cm = confusion_matrix(
+            all_labels,
+            all_predictions,
+            labels=class_ids
+        )
 
-#         self.logger.info(
-#             "Test Recall: %.4f",
-#             metrics["recall"]
-#         )
+        # ====================================
+        # CLASSIFICATION REPORT
+        # ====================================
 
-#         self.logger.info(
-#             "Test F1: %.4f",
-#             metrics["f1_score"]
-#         )
+        report = classification_report(
+            all_labels,
+            all_predictions,
+            labels=class_ids,
+            target_names=class_names,
+            output_dict=True,
+            zero_division=0
+        )
 
-#         self.logger.info(
-#             "Test ROC-AUC: %.4f",
-#             metrics["roc_auc"]
-#         )
+        # ====================================
+        # INDIVIDUAL PREDICTIONS
+        # ====================================
 
-#         self.logger.info("Evaluation completed")
+        prediction_df = pd.DataFrame({
 
-#         return metrics
+            "actual_class": [
+                self.idx_to_class[int(idx)]
+                for idx in all_labels
+            ],
+
+            "predicted_class": [
+                self.idx_to_class[int(idx)]
+                for idx in all_predictions
+            ],
+
+            "correct": (
+                all_labels == all_predictions
+            ),
+
+            "confidence": np.max(
+                all_probabilities, axis=1
+            ) * 100
+
+        })
+
+        evaluation_metrics = {
+
+            "accuracy": float(accuracy),
+
+            "precision": float(precision),
+
+            "recall": float(recall),
+
+            "f1_score": float(f1),
+
+            "confusion_matrix": cm,
+
+            "classification_report": report,
+
+            "predictions": prediction_df
+
+        }
+
+        logging.info("Model Evaluation Completed")
+
+        return evaluation_metrics

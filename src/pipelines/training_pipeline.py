@@ -5,7 +5,8 @@ from src.components.data_transformation import DataTransformation
 from src.models.classification_model import create_detection_model
 
 from src.components.model_trainer import ModelTrainer
-# from src.components.model_evaluation import ModelEvaluation
+from src.pipelines.evaluation_pipeline import EvaluationPipeline
+
 
 from src.logger import logging
 
@@ -54,40 +55,9 @@ class TrainingPipeline:
             save_training_curves(history)
             logging.info("Training Curves are Saved")
 
+            # STEP 8: Model Evaluation
+            evaluation_pipeline = EvaluationPipeline()
+            evaluation_metrics = evaluation_pipeline.run_evaluation(test_loader)
+
             logging.info("PIPELINE EXECUTED SUCCESSFULLY")
             print("PIPELINE EXECUTED SUCCESSFULLY")
-
-        
-
-
-        
-
-
-        # # STEP 8: Model Evaluation
-        # evaluator = ModelEvaluation(
-        #     classification_model,
-        #     self.config,
-        #     self.logger
-        # )
-
-        # evaluation_metrics = evaluator.initiate_model_evaluation(
-        #     test_loader,
-        #     best_model_path
-        # )
-
-        # # STEP 9: Confusion Matrix
-        # save_confusion_matrix(
-        #     evaluation_metrics["confusion_matrix"],
-        #     self.config.class_names,
-        #     self.config.plots_dir / "confusion_matrix.png"
-        # )
-
-        # logging.info(
-        #     "Brain Tumor Training Pipeline Completed"
-        # )
-
-        # return {
-        #     "model_path": best_model_path,
-        #     "evaluation_metrics": evaluation_metrics,
-        #     "training_history": history
-        # }

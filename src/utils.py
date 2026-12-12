@@ -5,8 +5,52 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import confusion_matrix
 from src.logger import logging
+from src.models.classification_model import create_detection_model
 
 PLOT_PATH = Path(r"D:\Projects\neuroGuard-ai ML Service\artifacts\Plotting")
+
+def load_trained_model(checkpoint_path):
+
+    device = torch.device(
+        "cuda:0" if torch.cuda.is_available() else "cpu"
+    )
+
+    checkpoint_path = Path(checkpoint_path)
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Model checkpoint not found: {checkpoint_path}"
+        )
+
+    model = create_detection_model(num_classes=4)
+
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=device,
+        weights_only=True
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+    model.to(device)
+    model.eval()
+
+    class_to_idx = checkpoint.get(
+        "class_to_idx",
+        {
+            "glioma": 0,
+            "meningioma": 1,
+            "notumor": 2,
+            "pituitary": 3
+        }
+    )
+
+    idx_to_class = {
+        idx: class_name
+        for class_name, idx in class_to_idx.items()
+    }
+
+    return model, device, idx_to_class
 
 def save_checkpoint(
     model,
@@ -129,26 +173,18 @@ def save_training_curves(history):
     plt.close()
 
 
+
+
 def save_confusion_matrix(
-    y_true,
-    y_pred,
-    class_names
+    cm,
+    class_names,
+    save_path
 ):
 
-    """
-    Generate and save a confusion matrix.
-    """
+    save_path = Path(save_path)
 
-    output_path = Path(PLOT_PATH)
-
-    output_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    cm = confusion_matrix(
-        y_true,
-        y_pred
+    save_path.parent.mkdir(
+        parents=True, exist_ok=True
     )
 
     plt.figure(figsize=(9, 7))
@@ -163,19 +199,13 @@ def save_confusion_matrix(
     )
 
     plt.title("Brain Tumor Classification - Confusion Matrix")
-    plt.xlabel("Predicted Label")
-    plt.ylabel("Actual Label")
+
+    plt.xlabel("Predicted Class")
+
+    plt.ylabel("Actual Class")
 
     plt.tight_layout()
 
-    plt.savefig(
-        output_path,
-        dpi=300,
-        bbox_inches="tight"
-    )
+    plt.savefig(save_path, dpi=300)
 
     plt.close()
-
-    return cm
-
-
