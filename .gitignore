@@ -2,6 +2,8 @@ logs/
 neuroGuard_ai_ml_service.egg-info/
 data/
 artifacts/
+.coverage
+htmlcov/
 
 
 # Byte-compiled / optimized / DLL files

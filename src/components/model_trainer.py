@@ -10,7 +10,7 @@ from src.logger import logging
 
 from src.utils import save_checkpoint
 
-NUM_EPOCHS = 2
+NUM_EPOCHS = 10
 MODEL_PATH = Path(r"D:\Projects\neuroGuard-ai ML Service\artifacts\model_saved")
 
 class ModelTrainer:
