@@ -7,7 +7,9 @@ from sklearn.metrics import confusion_matrix
 from src.logger import logging
 from src.models.classification_model import create_detection_model
 
-PLOT_PATH = Path(r"D:\Projects\neuroGuard-ai ML Service\artifacts\Plotting")
+# PLOT_PATH = Path(r"D:\Projects\neuroGuard-ai ML Service\artifacts\Plotting")
+ROOT_DIR = Path(__file__).resolve().parents[1]
+PLOT_PATH = ROOT_DIR / "artifacts" / "plotting"
 
 def load_trained_model(checkpoint_path):
 

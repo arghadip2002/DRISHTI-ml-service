@@ -49,7 +49,7 @@ class TrainingPipeline:
             training_result = trainer.initiate_model_training(train_loader, val_loader)
             
             history = training_result["history"]
-            best_model_path = training_result["best_model_path"]
+            # best_model_path = training_result["best_model_path"]
             
             # STEP 7: Save Training Curves
             save_training_curves(history)
