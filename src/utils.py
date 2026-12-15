@@ -42,8 +42,8 @@ def load_trained_model(checkpoint_path):
         {
             "glioma": 0,
             "meningioma": 1,
-            "notumor": 2,
-            "pituitary": 3
+            "pituitary": 2,
+            "notumor": 3
         }
     )
 

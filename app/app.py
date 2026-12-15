@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from app.api.routes import health
+from app.api.routes.prediction import router as prediction_router
 
 
 def create_app() -> FastAPI:
@@ -13,6 +14,10 @@ def create_app() -> FastAPI:
 
     # Register API routes
     app.include_router(health.router)
+
+    # Register prediction routes
+    app.include_router(prediction_router)
+
 
     return app
 
