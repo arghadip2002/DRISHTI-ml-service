@@ -5,6 +5,7 @@ from src.logger import logging
 
 from src.dataset.classification_dataset import ClassificationDataset
 
+BATCH_SIZE = 64
 
 class DataTransformation:
 
@@ -44,23 +45,23 @@ class DataTransformation:
         )
         logging.info("Dataset Creation Complete")
 
-        logging.info("Creating Dataloaders")
+        logging.info(f"Creating Dataloaders with BATCH: {BATCH_SIZE}")
         # Create DataLoaders
         train_loader = DataLoader(
             train_dataset,
-            batch_size=16,
+            batch_size=BATCH_SIZE,
             shuffle=True
         )
 
         val_loader = DataLoader(
             val_dataset,
-            batch_size=16,
+            batch_size=BATCH_SIZE,
             shuffle=False
         )
 
         test_loader = DataLoader(
             test_dataset,
-            batch_size=16,
+            batch_size=BATCH_SIZE,
             shuffle=False
         )
 
