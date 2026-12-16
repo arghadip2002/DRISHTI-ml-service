@@ -194,7 +194,7 @@ def test_dataloader_batch_size(tmp_path, monkeypatch):
 
     for loader in loaders.values():
 
-        assert loader.batch_size == 16
+        assert loader.batch_size == 64
 
 
 # ==========================================
